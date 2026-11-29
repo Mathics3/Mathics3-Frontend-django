@@ -1,5 +1,6 @@
 # pages/tests.py
 import json
+
 from django.test import SimpleTestCase, TestCase
 
 
@@ -30,4 +31,3 @@ class CompletionsEndpointTests(TestCase):
         names = [item["name"] for item in payload["symbols"]]
         self.assertIn("Integrate", names)
         self.assertTrue(all("integ" in name.lower() for name in names))
-

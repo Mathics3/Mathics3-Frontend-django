@@ -502,6 +502,27 @@ const MathicsIntelliSense = (() => {
             return;
         }
 
+        // If Tab is pressed while a symbol prefix is under the caret (even if popup was closed),
+        // intercept Tab so browser focus does not jump out of the cell, and complete or show matches.
+        if (event.key === 'Tab' && !event.shiftKey && !isPopupVisible()) {
+            const token = extractTokenAtCaret(ta);
+            if (token && token.word.length >= 1) {
+                const matches = rankMatches(token.word);
+                if (matches.length > 0) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (matches.length === 1 || matches[0].name !== token.word) {
+                        currentToken = token;
+                        activeTextarea = ta;
+                        applyCompletion(matches[0]);
+                    } else {
+                        renderPopup(ta, token, matches);
+                    }
+                    return;
+                }
+            }
+        }
+
         if (isPopupVisible()) {
             if (event.key === 'ArrowDown') {
                 event.preventDefault();

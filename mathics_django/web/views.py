@@ -429,6 +429,7 @@ _SEEN_PYMATHICS_COUNT = -1
 
 def _extract_builtin_item(full_name: str, builtin, context_label: str) -> dict:
     import re
+
     from mathics.core.symbols import strip_context
 
     dt_pattern = re.compile(r"<dt>\s*'([A-Za-z$][A-Za-z0-9$]*)'\s*(\[[^\n<]*\])")
@@ -460,6 +461,7 @@ def _extract_builtin_item(full_name: str, builtin, context_label: str) -> dict:
 
 def _build_system_completions() -> list:
     import re
+
     from mathics.core.load_builtin import (
         builtins_by_module,
         builtins_dict,
@@ -524,9 +526,7 @@ def completions(request: WSGIRequest) -> JsonResponse:
     all_symbols = user_items + _SYSTEM_COMPLETIONS_CACHE
     if prefix:
         p_low = prefix.lower()
-        exact_prefix = [
-            s for s in all_symbols if s["name"].lower().startswith(p_low)
-        ]
+        exact_prefix = [s for s in all_symbols if s["name"].lower().startswith(p_low)]
         contains = [
             s
             for s in all_symbols
@@ -537,4 +537,3 @@ def completions(request: WSGIRequest) -> JsonResponse:
         filtered = all_symbols
 
     return JsonResponse({"symbols": filtered})
-
