@@ -166,7 +166,7 @@ const MathicsIntelliSense = (() => {
     }
 
     function loadSymbols() {
-        fetch('ajax/completions/')
+        fetch('/ajax/completions/')
             .then((r) => r.json())
             .then((data) => {
                 if (data && Array.isArray(data.symbols)) {
@@ -228,7 +228,10 @@ const MathicsIntelliSense = (() => {
 
     function rankMatches(word) {
         if (!word) {
-            return [];
+            return symbols
+                .filter((item) => PRIORITY_SYMBOLS.has(item.name))
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .slice(0, 14);
         }
         const wLow = word.toLowerCase();
         const exactCasePrefix = [];
@@ -491,7 +494,7 @@ const MathicsIntelliSense = (() => {
             event.preventDefault();
             event.stopPropagation();
             const token = extractTokenAtCaret(ta) || {
-                word: 'I',
+                word: '',
                 start: ta.selectionStart,
                 end: ta.selectionStart
             };
